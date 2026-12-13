@@ -126,8 +126,9 @@ struct SectionTitle: View {
     init(_ key: LocalizedStringKey) { text = Text(key) }
     @_disfavoredOverload init<S: StringProtocol>(_ s: S) { text = Text(s) }
     var body: some View {
+        // An explicit colour: inside a Form header `.primary` follows the header's grey style.
         text.font(.subheadline.weight(.semibold))
-            .foregroundStyle(.primary)
+            .foregroundStyle(Color(uiColor: .label))
             .textCase(nil)
             .accessibilityAddTraits(.isHeader)
     }
