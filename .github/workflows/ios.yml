@@ -9,8 +9,9 @@ on:
 
 jobs:
   build-and-test:
-    # Intel Macs: a separate pool from the Apple-silicon runners, which were out of capacity.
-    runs-on: macos-15-intel
+    # Apple-silicon Mac (faster; the accessibility audit timed out on the Intel runner).
+    # If GitHub has no capacity there, switch temporarily to macos-15-intel.
+    runs-on: macos-15
     timeout-minutes: 60
     defaults:
       run:

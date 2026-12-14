@@ -91,15 +91,14 @@ struct LoginView: View {
                 }
                 .disabled(busy)
                 .accessibilityIdentifier("login.submit")
-                Button { path.append(.forgot) } label: {
-                    Text("Forgot password?").font(.body).frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)
-                }
-                Button { path.append(.register) } label: {
-                    Text("Create an account").font(.body).frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)
-                }
-            } footer: {
-                FootnoteText(verbatim: "Joined with Google? Google sign-in isn't in the iPhone app yet: use the website www.myenab.com, or set a password with “Forgot password?”.")
+                Button("Forgot password?") { path.append(.forgot) }
             }
+            Section {
+                Button("Create an account") { path.append(.register) }
+                Text(verbatim: "Joined with Google? Google sign-in isn't in the iPhone app yet: use the website www.myenab.com, or set a password with “Forgot password?”.")
+                    .font(.footnote)
+                    .foregroundStyle(Color.subtle)
+            } header: { SectionTitle("New to MyEnAb?") }
             Section {
                 WebLinkRow(title: "Privacy Policy", path: "/privacy", systemImage: "lock.doc")
                 WebLinkRow(title: "Terms & community rules", path: "/terms", systemImage: "doc.text")
