@@ -98,7 +98,7 @@ struct LoginView: View {
                     Text("Create an account").font(.body).frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)
                 }
             } footer: {
-                FootnoteText("Joined with Google? Google sign-in isn't in the iPhone app yet: use www.myenab.com, or set a password there with “Forgot password?”.")
+                FootnoteText(verbatim: "Joined with Google? Google sign-in isn't in the iPhone app yet: use the website www.myenab.com, or set a password with “Forgot password?”.")
             }
             Section {
                 WebLinkRow(title: "Privacy Policy", path: "/privacy", systemImage: "lock.doc")

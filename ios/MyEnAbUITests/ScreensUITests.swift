@@ -91,11 +91,13 @@ final class ScreensUITests: XCTestCase {
             try app.performAccessibilityAudit { issue in
                 let e = issue.element
                 problems.append("[\(screen)] \(issue.compactDescription) | \(issue.detailedDescription) | element: \(e.map { "type=\($0.elementType.rawValue) label='\($0.label)' id='\($0.identifier)' frame=\($0.frame)" } ?? "none")")
-                return true // recorded; reported below
+                // Not handled: XCTest also records each issue itself, with a picture of the element.
+                return false
             }
         }
         let app = launch(["-demoLoggedOut"])
         XCTAssertTrue(app.textFields["login.email"].waitForExistence(timeout: 10))
+        continueAfterFailure = true
         try audit(app, "login")
 
         let app2 = launch(["-demo"])

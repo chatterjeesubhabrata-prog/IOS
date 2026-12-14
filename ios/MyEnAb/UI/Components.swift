@@ -149,6 +149,8 @@ struct FootnoteText: View {
     private let text: Text
     init(_ key: LocalizedStringKey) { text = Text(key) }
     @_disfavoredOverload init<S: StringProtocol>(_ s: S) { text = Text(s) }
+    /// Plain text: web addresses are not turned into small inline links.
+    init(verbatim s: String) { text = Text(verbatim: s) }
     var body: some View { text.font(.footnote).foregroundStyle(Color.subtle) }
 }
 

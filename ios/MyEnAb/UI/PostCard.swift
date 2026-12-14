@@ -114,8 +114,12 @@ struct PostCard: View {
             HStack {
                 if post.totalReactions > 0 {
                     let top = post.reactions.sorted { $0.value > $1.value }.prefix(3).map { Labels.reactionEmoji($0.key) }.joined()
-                    Text("\(top) \(post.totalReactions)")
-                        .accessibilityLabel("\(post.totalReactions) reaction\(post.totalReactions == 1 ? "" : "s")")
+                    HStack(spacing: 4) {
+                        // Emoji are decoration (colour pictures, not text); VoiceOver reads the count.
+                        Text(top).accessibilityHidden(true)
+                        Text("\(post.totalReactions)")
+                            .accessibilityLabel("\(post.totalReactions) reaction\(post.totalReactions == 1 ? "" : "s")")
+                    }
                 }
                 Spacer()
                 if post.commentsCount > 0 {
