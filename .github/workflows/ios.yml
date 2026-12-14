@@ -9,7 +9,8 @@ on:
 
 jobs:
   build-and-test:
-    runs-on: macos-15
+    # Intel Macs: a separate pool from the Apple-silicon runners, which were out of capacity.
+    runs-on: macos-15-intel
     timeout-minutes: 60
     defaults:
       run:
