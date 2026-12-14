@@ -88,8 +88,11 @@ struct PostCard: View {
                     } label: { Label("Report post", systemImage: "flag") }
                 }
             } label: {
-                Image(systemName: "ellipsis").frame(width: 44, height: 44)
+                Image(systemName: "ellipsis")
+                    .frame(minWidth: 48, minHeight: 48)
+                    .contentShape(Rectangle())
             }
+            .frame(minWidth: 48, minHeight: 48)
             .accessibilityLabel("More options for this post")
         }
     }

@@ -61,6 +61,15 @@ struct MainTabs: View {
     @Environment(AppModel.self) private var model
     let me: User
 
+    init(me: User) {
+        self.me = me
+        // Badge numbers: white on a darker red (about 6:1 contrast; the system red is about 3.5:1).
+        let item = UITabBarItem.appearance()
+        item.badgeColor = UIColor(red: 0.70, green: 0.07, blue: 0.10, alpha: 1)
+        // Tabs that aren't selected: readable grey instead of the faint system grey.
+        UITabBar.appearance().unselectedItemTintColor = UIColor(Color.subtle)
+    }
+
     private func path(_ tab: AppTab) -> Binding<[Route]> {
         Binding(get: { model.paths[tab] ?? [] }, set: { model.paths[tab] = $0 })
     }

@@ -39,7 +39,7 @@ jobs:
             -derivedDataPath build/DD-sim \
             -resultBundlePath TestResults.xcresult > xcodebuild-test.log 2>&1
           status=$?
-          grep -E "(error:|Test Case .*(passed|failed)|\*\* TEST)" xcodebuild-test.log
+          grep -E "(error:|Test Case .*(passed|failed)|\*\* TEST|ACCESSIBILITY ISSUE)" xcodebuild-test.log
           exit $status
 
       - name: Build the release configuration for devices (unsigned)

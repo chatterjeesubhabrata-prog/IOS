@@ -91,8 +91,12 @@ struct LoginView: View {
                 }
                 .disabled(busy)
                 .accessibilityIdentifier("login.submit")
-                Button("Forgot password?") { path.append(.forgot) }
-                Button("Create an account") { path.append(.register) }
+                Button { path.append(.forgot) } label: {
+                    Text("Forgot password?").font(.body).frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)
+                }
+                Button { path.append(.register) } label: {
+                    Text("Create an account").font(.body).frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)
+                }
             } footer: {
                 FootnoteText("Joined with Google? Google sign-in isn't in the iPhone app yet: use www.myenab.com, or set a password there with “Forgot password?”.")
             }
