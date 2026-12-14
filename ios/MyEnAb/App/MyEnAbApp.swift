@@ -11,6 +11,8 @@ struct MyEnAbApp: App {
         WindowGroup {
             RootView()
                 .environment(model)
+                // MyEnAb dark blue for links and buttons (7:1+ contrast on white; lighter in dark mode).
+                .tint(Color("AccentColor"))
                 .onAppear { delegate.attach(model) }
         }
         .onChange(of: phase) { _, newPhase in
