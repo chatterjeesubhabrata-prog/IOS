@@ -47,7 +47,7 @@ struct NotificationsView: View {
             AvatarView(name: n.actorName ?? "MyEnAb", url: n.actorAvatar, size: 40)
             VStack(alignment: .leading, spacing: 3) {
                 Text(RichText.plain(n.message)).font(n.isRead ? .body : .body.weight(.semibold))
-                Text(TimeText.ago(n.createdAt)).font(.caption).foregroundStyle(.secondary)
+                Text(TimeText.ago(n.createdAt)).font(.caption).foregroundStyle(Color.subtle)
             }
             Spacer()
             if !n.isRead { Circle().fill(Color.accentColor).frame(width: 10, height: 10).padding(.top, 6) }

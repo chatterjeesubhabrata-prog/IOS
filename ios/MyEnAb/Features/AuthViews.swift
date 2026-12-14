@@ -31,7 +31,7 @@ struct BrandHeader: View {
                 .accessibilityHidden(true)
             Text("MyEnAb").font(.largeTitle.bold())
             Text("An inclusive community for people with disabilities, families and supporters.")
-                .font(.subheadline).foregroundStyle(.secondary).multilineTextAlignment(.center)
+                .font(.subheadline).foregroundStyle(Color.subtle).multilineTextAlignment(.center)
         }
         .frame(maxWidth: .infinity)
         .padding(.vertical, 8)
@@ -58,7 +58,7 @@ struct LoginView: View {
                 Section { Label(notice, systemImage: "info.circle") }
             }
             Section {
-                TextField("Email", text: $email)
+                TextField("Email", text: $email, prompt: Prompt.text("Email"))
                     .textContentType(.username)
                     .keyboardType(.emailAddress)
                     .textInputAutocapitalization(.never)
@@ -66,7 +66,7 @@ struct LoginView: View {
                     .accessibilityIdentifier("login.email")
                 HStack {
                     Group {
-                        if showPassword { TextField("Password", text: $password) } else { SecureField("Password", text: $password) }
+                        if showPassword { TextField("Password", text: $password, prompt: Prompt.text("Password")) } else { SecureField("Password", text: $password, prompt: Prompt.text("Password")) }
                     }
                     .textContentType(.password)
                     .textInputAutocapitalization(.never)
@@ -89,12 +89,12 @@ struct LoginView: View {
                 Button { Task { await signIn() } } label: {
                     HStack { Spacer(); Text(busy ? "Signing in…" : "Sign in").bold(); Spacer() }
                 }
-                .disabled(busy || email.isEmpty || password.isEmpty)
+                .disabled(busy)
                 .accessibilityIdentifier("login.submit")
                 Button("Forgot password?") { path.append(.forgot) }
                 Button("Create an account") { path.append(.register) }
             } footer: {
-                Text("Joined with Google? Google sign-in isn't in the iPhone app yet: use www.myenab.com, or set a password there with “Forgot password?”.")
+                FootnoteText("Joined with Google? Google sign-in isn't in the iPhone app yet: use www.myenab.com, or set a password there with “Forgot password?”.")
             }
             Section {
                 WebLinkRow(title: "Privacy Policy", path: "/privacy", systemImage: "lock.doc")
@@ -107,7 +107,11 @@ struct LoginView: View {
     }
 
     private func signIn() async {
-        guard !busy, !email.isEmpty, !password.isEmpty else { return }
+        guard !busy else { return }
+        guard !email.isEmpty, !password.isEmpty else {
+            error = email.isEmpty ? "Enter your email address." : "Enter your password."
+            return
+        }
         busy = true; error = nil; needsVerification = false
         do {
             try await model.login(email: email, password: password)
@@ -143,22 +147,22 @@ struct RegisterView: View {
     var body: some View {
         Form {
             Section("About you") {
-                TextField("Full name", text: $name).textContentType(.name)
-                TextField("Email", text: $email).textContentType(.emailAddress).keyboardType(.emailAddress)
+                TextField("Full name", text: $name, prompt: Prompt.text("Full name")).textContentType(.name)
+                TextField("Email", text: $email, prompt: Prompt.text("Email")).textContentType(.emailAddress).keyboardType(.emailAddress)
                     .textInputAutocapitalization(.never).autocorrectionDisabled()
-                SecureField("Password (at least 8 characters)", text: $password).textContentType(.newPassword)
+                SecureField("Password (at least 8 characters)", text: $password, prompt: Prompt.text("Password (at least 8 characters)")).textContentType(.newPassword)
                 Picker("I am", selection: $userType) { ForEach(Labels.userTypes) { Text($0.label).tag($0.key) } }
                 if userType == "ngo" || userType == "service_provider" {
-                    TextField("Organisation name", text: $organization).textContentType(.organizationName)
+                    TextField("Organisation name", text: $organization, prompt: Prompt.text("Organisation name")).textContentType(.organizationName)
                 }
-                TextField("City or region (optional)", text: $location).textContentType(.addressCity)
+                TextField("City or region (optional)", text: $location, prompt: Prompt.text("City or region (optional)")).textContentType(.addressCity)
             }
             Section {
                 ForEach(Labels.disabilityCategories) { c in
                     Toggle(c.label, isOn: Binding(get: { categories.contains(c.key) },
                                                   set: { if $0 { categories.insert(c.key) } else { categories.remove(c.key) } }))
                 }
-            } header: { SectionTitle("Communities (optional)") } footer: { Text("Helps us suggest people and groups. You can change it later.") }
+            } header: { SectionTitle("Communities (optional)") } footer: { FootnoteText("Helps us suggest people and groups. You can change it later.") }
             Section {
                 Toggle(isOn: $privacy) { Text("I have read and agree to the Privacy Policy regarding the processing of my personal data.") }
                 WebLinkRow(title: "Read the Privacy Policy", path: "/privacy", systemImage: "lock.doc")
@@ -236,9 +240,9 @@ struct ForgotPasswordView: View {
     var body: some View {
         Form {
             Section {
-                TextField("Email", text: $email).textContentType(.emailAddress).keyboardType(.emailAddress)
+                TextField("Email", text: $email, prompt: Prompt.text("Email")).textContentType(.emailAddress).keyboardType(.emailAddress)
                     .textInputAutocapitalization(.never).autocorrectionDisabled()
-            } footer: { Text("We'll email you a link to choose a new password.") }
+            } footer: { FootnoteText("We'll email you a link to choose a new password.") }
             if let message { Text(message) }
             Button(busy ? "Sending…" : "Send reset link") {
                 Task {

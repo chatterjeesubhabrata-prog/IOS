@@ -65,10 +65,10 @@ struct ConversationsList: View {
                 HStack {
                     Text(c.userName.isEmpty ? "Member" : c.userName).font(c.unreadCount > 0 ? .headline : .body)
                     Spacer()
-                    Text(TimeText.ago(c.lastMessageTime)).font(.caption).foregroundStyle(.secondary)
+                    Text(TimeText.ago(c.lastMessageTime)).font(.caption).foregroundStyle(Color.subtle)
                 }
                 HStack {
-                    Text((mine ? "You: " : "") + c.lastMessage).lineLimit(2).font(.subheadline).foregroundStyle(.secondary)
+                    Text((mine ? "You: " : "") + c.lastMessage).lineLimit(2).font(.subheadline).foregroundStyle(Color.subtle)
                     Spacer()
                     if c.unreadCount > 0 {
                         Text("\(c.unreadCount)").font(.caption.bold()).foregroundStyle(.white)
@@ -125,7 +125,7 @@ struct Bubble: View {
         HStack {
             if mine { Spacer(minLength: 48) }
             VStack(alignment: .leading, spacing: 4) {
-                if let senderName, !mine { Text(senderName).font(.caption.bold()).foregroundStyle(.secondary) }
+                if let senderName, !mine { Text(senderName).font(.caption.bold()).foregroundStyle(Color.subtle) }
                 if let reply {
                     VStack(alignment: .leading, spacing: 2) {
                         Text(reply.senderName ?? "Message").font(.caption.bold())
@@ -195,7 +195,7 @@ struct ChatView: View {
                 ScrollView {
                     LazyVStack(spacing: 8) {
                         if list.isEmpty {
-                            Text("Say hello to \(peerName).").foregroundStyle(.secondary).padding(.top, 40)
+                            Text("Say hello to \(peerName).").foregroundStyle(Color.subtle).padding(.top, 40)
                         }
                         ForEach(list) { m in
                             Bubble(content: m.content, mine: m.senderId == me, time: m.createdAt, status: m.status, reply: m.replyTo,
@@ -237,7 +237,7 @@ struct ChatView: View {
                 Button { model.push(.profile(peerId)) } label: {
                     VStack(spacing: 0) {
                         Text(peerName).font(.headline)
-                        if !status.isEmpty { Text(status).font(.caption).foregroundStyle(.secondary) }
+                        if !status.isEmpty { Text(status).font(.caption).foregroundStyle(Color.subtle) }
                     }
                 }
                 .buttonStyle(.plain)
@@ -353,10 +353,10 @@ struct GroupsList: View {
                                 HStack {
                                     Text(g.name).font(g.unreadCount > 0 ? .headline : .body)
                                     Spacer()
-                                    Text(TimeText.ago(g.lastMessageTime)).font(.caption).foregroundStyle(.secondary)
+                                    Text(TimeText.ago(g.lastMessageTime)).font(.caption).foregroundStyle(Color.subtle)
                                 }
                                 Text([g.lastSenderName, g.lastMessage].compactMap { $0 }.joined(separator: ": "))
-                                    .font(.subheadline).foregroundStyle(.secondary).lineLimit(2)
+                                    .font(.subheadline).foregroundStyle(Color.subtle).lineLimit(2)
                             }
                             if g.unreadCount > 0 {
                                 Text("\(g.unreadCount)").font(.caption.bold()).foregroundStyle(.white)
@@ -420,7 +420,7 @@ struct GroupChatView: View {
                     LazyVStack(spacing: 8) {
                         ForEach(list) { m in
                             if m.isSystem {
-                                Text(m.content).font(.footnote).foregroundStyle(.secondary).multilineTextAlignment(.center).padding(.vertical, 4)
+                                Text(m.content).font(.footnote).foregroundStyle(Color.subtle).multilineTextAlignment(.center).padding(.vertical, 4)
                             } else {
                                 Bubble(content: m.content, mine: m.senderId == me, senderName: m.senderName, time: m.createdAt,
                                        status: m.status, reply: m.replyTo, onReply: { replyTo = m },
@@ -541,7 +541,7 @@ struct GroupInfoView: View {
             Form {
                 if iAmAdmin {
                     Section("Group name") {
-                        TextField("Group name", text: $name)
+                        TextField("Group name", text: $name, prompt: Prompt.text("Group name"))
                         Button("Save name") { Task { await rename() } }
                             .disabled(name.trimmingCharacters(in: .whitespaces).isEmpty || name == group.name)
                     }
@@ -627,7 +627,7 @@ struct ConnectionPicker: View {
     var body: some View {
         NavigationStack {
             List {
-                if loaded && people.isEmpty { Text("No connections to add.").foregroundStyle(.secondary) }
+                if loaded && people.isEmpty { Text("No connections to add.").foregroundStyle(Color.subtle) }
                 ForEach(people) { p in
                     Button {
                         if selected.contains(p.id) { selected.remove(p.id) } else { selected.insert(p.id) }
@@ -672,12 +672,12 @@ struct NewGroupView: View {
 
     var body: some View {
         Form {
-            Section("Group name") { TextField("For example: Book club", text: $name) }
+            Section("Group name") { TextField("For example: Book club", text: $name, prompt: Prompt.text("For example: Book club")) }
             Section {
                 Button { picking = true } label: {
                     Label(members.isEmpty ? "Choose members" : "\(members.count) member\(members.count == 1 ? "" : "s") chosen", systemImage: "person.badge.plus")
                 }
-            } footer: { Text("You can add connections only.") }
+            } footer: { FootnoteText("You can add connections only.") }
             if let error { Text(error).foregroundStyle(.red) }
             Button(creating ? "Creating…" : "Create group") { Task { await create() } }
                 .disabled(creating || members.isEmpty || name.trimmingCharacters(in: .whitespaces).isEmpty)

@@ -58,7 +58,7 @@ private struct StatTile: View {
     let value: String
     var body: some View {
         VStack(alignment: .leading, spacing: 4) {
-            Text(label).font(.caption).foregroundStyle(.secondary)
+            Text(label).font(.caption).foregroundStyle(Color.subtle)
             Text(value).font(.title2.bold())
         }
         .frame(maxWidth: .infinity, alignment: .leading)
@@ -122,7 +122,7 @@ struct AdminOverview: View {
                     }
                     Text("Most viewed pages, last \(period) days").font(.headline)
                     let top = visits["top_pages"]?.array ?? []
-                    if top.isEmpty { Text("No page views recorded yet.").foregroundStyle(.secondary) }
+                    if top.isEmpty { Text("No page views recorded yet.").foregroundStyle(Color.subtle) }
                     ForEach(top.indices, id: \.self) { i in
                         LabeledContent {
                             Text(fmt(top[i]["count"]?.int ?? 0))
@@ -162,7 +162,7 @@ struct AdminModeration: View {
             .pickerStyle(.menu)
             Loadable(value: items, error: error, retry: load) { list in
                 List {
-                    if list.isEmpty { Text("Nothing here.").foregroundStyle(.secondary) }
+                    if list.isEmpty { Text("Nothing here.").foregroundStyle(Color.subtle) }
                     ForEach(list.indices, id: \.self) { i in item(list[i]) }
                 }
                 .refreshable { await load() }
@@ -182,7 +182,7 @@ struct AdminModeration: View {
         let st = it["status"]?.string ?? ""
         VStack(alignment: .leading, spacing: 8) {
             Text("\(it["kind"]?.string ?? "") · \(it["category"]?.string ?? "") · by \(it["author_name"]?.string ?? "") · byline: \(it["attribution"]?.string ?? "")")
-                .font(.caption).foregroundStyle(.secondary)
+                .font(.caption).foregroundStyle(Color.subtle)
             Text(it["title"]?.string ?? "(untitled)").font(.headline).accessibilityAddTraits(.isHeader)
             Text([
                 "spam \(a["spam_score"]?.string ?? "–")/100",
@@ -196,7 +196,7 @@ struct AdminModeration: View {
                 Text("• " + (a["reasons"]?.array[i].string ?? "")).font(.footnote)
             }
             DisclosureGroup("Read full text") { Text(it["body"]?.string ?? "").font(.callout) }
-            if let r = it["decision_reason"]?.string, !r.isEmpty { Text("Last decision: \(r)").font(.footnote).foregroundStyle(.secondary) }
+            if let r = it["decision_reason"]?.string, !r.isEmpty { Text("Last decision: \(r)").font(.footnote).foregroundStyle(Color.subtle) }
             if !["withdrawn", "removed"].contains(st) {
                 TextField("Note to the author (required to decline or remove)", text: Binding(
                     get: { reasons[id] ?? "" }, set: { reasons[id] = String($0.prefix(500)) }), axis: .vertical)
@@ -292,33 +292,33 @@ struct AdminSeoPages: View {
                 if !errors.isEmpty {
                     VStack(alignment: .leading) { ForEach(errors, id: \.self) { Text("• \($0)").foregroundStyle(.red).font(.footnote) } }
                 }
-                TextField("Page path (required), e.g. /disability/autism", text: $form.path).textInputAutocapitalization(.never).autocorrectionDisabled()
-                TextField("Title (\(form.title.count)/70)", text: $form.title)
+                TextField("Page path (required), e.g. /disability/autism", text: $form.path, prompt: Prompt.text("Page path (required), e.g. /disability/autism")).textInputAutocapitalization(.never).autocorrectionDisabled()
+                TextField("Title (\(form.title.count)/70)", text: $form.title, prompt: Prompt.text("Title (\(form.title.count)/70)"))
                     .onChange(of: form.title) { _, v in if v.count > 70 { form.title = String(v.prefix(70)) } }
-                TextField("Meta description (\(form.description.count)/200)", text: $form.description, axis: .vertical).lineLimit(2...5)
+                TextField("Meta description (\(form.description.count)/200)", text: $form.description, prompt: Prompt.text("Meta description (\(form.description.count)/200)"), axis: .vertical).lineLimit(2...5)
                     .onChange(of: form.description) { _, v in if v.count > 200 { form.description = String(v.prefix(200)) } }
                 Text(form.description.count > 160 ? "Over 160 characters: search engines may cut it short." : "Aim for 120–160 characters.")
-                    .font(.footnote).foregroundStyle(.secondary)
-                TextField("Canonical URL (/path or https://…)", text: $form.canonical).textInputAutocapitalization(.never)
-                TextField("Social sharing image (/og-default.png)", text: $form.ogImage).textInputAutocapitalization(.never)
+                    .font(.footnote).foregroundStyle(Color.subtle)
+                TextField("Canonical URL (/path or https://…)", text: $form.canonical, prompt: Prompt.text("Canonical URL (/path or https://…)")).textInputAutocapitalization(.never)
+                TextField("Social sharing image (/og-default.png)", text: $form.ogImage, prompt: Prompt.text("Social sharing image (/og-default.png)")).textInputAutocapitalization(.never)
             } header: { SectionTitle("Page settings") } footer: {
-                Text("Leave a field empty to keep the page's default. Members-only areas can't be changed here.")
+                FootnoteText("Leave a field empty to keep the page's default. Members-only areas can't be changed here.")
             }
             Section("Visibility") {
                 Toggle("Published (unpublished pages answer 404)", isOn: $form.published)
                 Toggle("Allow search engines to index", isOn: $form.robotsIndex)
                 Toggle("Allow search engines to follow links", isOn: $form.robotsFollow)
                 Toggle("Include in sitemap", isOn: $form.sitemapInclude)
-                TextField("Sitemap priority (0–1)", text: $form.priority).keyboardType(.decimalPad)
+                TextField("Sitemap priority (0–1)", text: $form.priority, prompt: Prompt.text("Sitemap priority (0–1)")).keyboardType(.decimalPad)
                 Picker("Change frequency", selection: $form.changefreq) {
                     Text("Default").tag("")
                     ForEach(["daily", "weekly", "monthly", "yearly"], id: \.self) { Text($0).tag($0) }
                 }
             }
             Section {
-                TextField("en=/page\nhi=/hi/page", text: $form.alternates, axis: .vertical).lineLimit(2...6).font(.footnote.monospaced())
+                TextField("en=/page\nhi=/hi/page", text: $form.alternates, prompt: Prompt.text("en=/page\nhi=/hi/page"), axis: .vertical).lineLimit(2...6).font(.footnote.monospaced())
                     .textInputAutocapitalization(.never)
-            } header: { SectionTitle("Language versions (hreflang)") } footer: { Text("One per line, only for translations that really exist.") }
+            } header: { SectionTitle("Language versions (hreflang)") } footer: { FootnoteText("One per line, only for translations that really exist.") }
             Section {
                 Button(saving ? "Saving…" : "Save settings") { Task { await save() } }
                     .disabled(saving || form.path.trimmingCharacters(in: .whitespaces).isEmpty)
@@ -327,7 +327,7 @@ struct AdminSeoPages: View {
             Section("Customised pages") {
                 if let loadError { Text(loadError).foregroundStyle(.red); Button("Try again") { Task { await load() } } }
                 else if rows == nil { ProgressView() }
-                else if rows?.isEmpty == true { Text("No pages customised. All pages use their built-in titles and descriptions.").foregroundStyle(.secondary) }
+                else if rows?.isEmpty == true { Text("No pages customised. All pages use their built-in titles and descriptions.").foregroundStyle(Color.subtle) }
                 ForEach((rows ?? []).indices, id: \.self) { i in
                     let r = rows![i]
                     let path = r["path"]?.string ?? ""
@@ -337,7 +337,7 @@ struct AdminSeoPages: View {
                         Text([r["published"]?.bool == true ? "published" : "unpublished",
                               r["robots_index"]?.bool == true ? "index" : "noindex",
                               r["sitemap_include"]?.bool == true ? "in sitemap" : "not in sitemap"].joined(separator: " · "))
-                            .font(.caption).foregroundStyle(.secondary)
+                            .font(.caption).foregroundStyle(Color.subtle)
                         HStack(spacing: 20) {
                             Button("Edit") { form = SeoForm(r); errors = [] }.accessibilityLabel("Edit \(path)")
                             Button("Reset", role: .destructive) { confirmReset = path }.accessibilityLabel("Reset \(path)")
@@ -390,12 +390,12 @@ struct AdminLinkHealth: View {
         List {
             Section {
                 Text("Checks every address in the sitemap and every external link in published community content.")
-                    .foregroundStyle(.secondary)
+                    .foregroundStyle(Color.subtle)
                 Button(status == "running" ? "Checking…" : "Run link check") { Task { await start() } }
                     .disabled(status == "running")
             }
             if none || report == nil || status == "none" {
-                Text("No check has been run yet.").foregroundStyle(.secondary)
+                Text("No check has been run yet.").foregroundStyle(Color.subtle)
             } else if status == "failed" {
                 Text("The last check failed: \(report?["error"]?.string ?? "")").foregroundStyle(.red)
             } else if status == "running" {
@@ -419,7 +419,7 @@ struct AdminLinkHealth: View {
                     VStack(alignment: .leading, spacing: 2) {
                         Text(e["url"]?.string ?? "").font(.footnote.monospaced())
                         Text("Found in \(e["source"]?.string ?? "?") · \(e["status"]?.string ?? e["error"]?.string ?? "")\(e["location"]?.string.map { " → \($0)" } ?? "")")
-                            .font(.caption).foregroundStyle(.secondary)
+                            .font(.caption).foregroundStyle(Color.subtle)
                     }
                     .accessibilityElement(children: .combine)
                 }

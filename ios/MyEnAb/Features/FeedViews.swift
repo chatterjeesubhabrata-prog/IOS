@@ -137,7 +137,7 @@ struct PostDetailView: View {
                     .listRowBackground(Color.clear)
                 Section {
                     if comments.isEmpty {
-                        Text("No comments yet. Be the first.").foregroundStyle(.secondary)
+                        Text("No comments yet. Be the first.").foregroundStyle(Color.subtle)
                     }
                     ForEach(comments) { c in
                         CommentRow(comment: c, depth: 0, onReply: { replyTo = $0; composerFocused = true }, onReport: { report = $0 })
@@ -215,7 +215,7 @@ struct CommentRow: View {
                             .font(.subheadline.weight(.semibold))
                             .buttonStyle(.plain)
                         Text(TimeText.ago(comment.createdAt))
-                            .font(.caption).foregroundStyle(.secondary)
+                            .font(.caption).foregroundStyle(Color.subtle)
                             .accessibilityLabel(TimeText.agoLong(comment.createdAt))
                         if comment.isPinned { Image(systemName: "pin.fill").font(.caption).accessibilityLabel("Pinned") }
                     }
@@ -261,11 +261,11 @@ struct CreatePostView: View {
         NavigationStack {
             Form {
                 Section {
-                    TextField("What would you like to share?", text: $text, axis: .vertical)
+                    TextField("What would you like to share?", text: $text, prompt: Prompt.text("What would you like to share?"), axis: .vertical)
                         .lineLimit(6...16)
                         .focused($focused)
                 } footer: {
-                    Text("Add #hashtags so others can find your post.")
+                    FootnoteText("Add #hashtags so others can find your post.")
                 }
                 Section("Who can see it") {
                     Picker("Who can see it", selection: $visibility) {

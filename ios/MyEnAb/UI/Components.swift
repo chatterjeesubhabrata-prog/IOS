@@ -90,7 +90,7 @@ struct Composer: View {
 
     var body: some View {
         HStack(alignment: .bottom, spacing: 8) {
-            TextField(placeholder, text: $text, axis: .vertical)
+            TextField(placeholder, text: $text, prompt: Prompt.text(placeholder), axis: .vertical)
                 .lineLimit(1...5)
                 .textFieldStyle(.roundedBorder)
                 .onChange(of: text) { _, new in onChange?(new) }
@@ -131,5 +131,70 @@ struct SectionTitle: View {
             .foregroundStyle(Color(uiColor: .label))
             .textCase(nil)
             .accessibilityAddTraits(.isHeader)
+    }
+}
+
+extension Color {
+    /// Secondary text with at least 4.5:1 contrast on the grouped background in light and dark mode
+    /// (the system `.secondary` grey is about 3:1 there).
+    static let subtle = Color(UIColor { traits in
+        traits.userInterfaceStyle == .dark
+            ? UIColor(red: 0.80, green: 0.80, blue: 0.84, alpha: 1)
+            : UIColor(red: 0.29, green: 0.29, blue: 0.32, alpha: 1)
+    })
+}
+
+/// Form footer note in readable contrast.
+struct FootnoteText: View {
+    private let text: Text
+    init(_ key: LocalizedStringKey) { text = Text(key) }
+    @_disfavoredOverload init<S: StringProtocol>(_ s: S) { text = Text(s) }
+    var body: some View { text.font(.footnote).foregroundStyle(Color.subtle) }
+}
+
+/// Placeholder text for fields, in readable contrast (the system placeholder grey is too faint).
+enum Prompt {
+    static func text(_ key: LocalizedStringKey) -> Text { Text(key).foregroundColor(Color.subtle) }
+    @_disfavoredOverload static func text<S: StringProtocol>(_ s: S) -> Text { Text(s).foregroundColor(Color.subtle) }
+}
+
+/// Links found in a post (web links, #hashtags, @mentions) as full-size buttons, so they are easy
+/// to tap (44 pt) instead of small words inside the text.
+struct PostLinks: View {
+    struct Item: Identifiable { let id: Int; let title: String; let url: URL }
+    let items: [Item]
+    @Environment(\.openURL) private var openURL
+
+    /// Text without tappable runs (links shown in brand colour) and the list of links.
+    static func split(_ a: AttributedString) -> (AttributedString, [Item]) {
+        var plain = a
+        var items: [Item] = []
+        var seen = Set<URL>()
+        for run in a.runs {
+            guard let url = run.link else { continue }
+            plain[run.range].link = nil
+            plain[run.range].foregroundColor = Color("AccentColor")
+            plain[run.range].inlinePresentationIntent = .stronglyEmphasized
+            if seen.insert(url).inserted {
+                items.append(Item(id: items.count, title: String(a[run.range].characters), url: url))
+            }
+        }
+        return (plain, items)
+    }
+
+    var body: some View {
+        if !items.isEmpty {
+            ScrollView(.horizontal, showsIndicators: false) {
+                HStack(spacing: 8) {
+                    ForEach(items) { item in
+                        Button { openURL(item.url) } label: {
+                            Text(item.title).lineLimit(1).frame(minHeight: 44).padding(.horizontal, 4)
+                        }
+                        .buttonStyle(.bordered)
+                        .accessibilityLabel(item.url.scheme == "myenab" ? "Open \(item.title)" : "Open link \(item.url.host() ?? item.title)")
+                    }
+                }
+            }
+        }
     }
 }

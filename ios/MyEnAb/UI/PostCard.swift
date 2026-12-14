@@ -19,10 +19,12 @@ struct PostCard: View {
         VStack(alignment: .leading, spacing: 10) {
             header
             if !text.isEmpty {
-                Text(RichText.attributed(text, mentions: RichText.mentions(post.content)))
+                let parts = PostLinks.split(RichText.attributed(text, mentions: RichText.mentions(post.content)))
+                Text(parts.0)
                     .font(.body)
                     .textSelection(.enabled)
                     .fixedSize(horizontal: false, vertical: true)
+                PostLinks(items: parts.1)
             }
             ForEach(RichText.images(post.content).prefix(4), id: \.self) { url in
                 AsyncImage(url: url) { phase in
@@ -61,9 +63,11 @@ struct PostCard: View {
                             Text(TimeText.ago(post.createdAt))
                             if post.visibility == "connections" { Image(systemName: "person.2.fill"); Text("Connections") }
                         }
-                        .font(.caption).foregroundStyle(.secondary)
+                        .font(.caption).foregroundStyle(Color.subtle)
                     }
                 }
+                .frame(minHeight: 44)
+                .contentShape(Rectangle())
             }
             .buttonStyle(.plain)
             .accessibilityElement(children: .ignore)
@@ -115,7 +119,7 @@ struct PostCard: View {
                     Text("\(post.commentsCount) comment\(post.commentsCount == 1 ? "" : "s")")
                 }
             }
-            .font(.footnote).foregroundStyle(.secondary)
+            .font(.footnote).foregroundStyle(Color.subtle)
         }
     }
 

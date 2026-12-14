@@ -32,7 +32,7 @@ struct ReportSheet: View {
                     .labelsHidden()
                 } header: { SectionTitle("What's wrong?") }
                 Section("Details (optional)") {
-                    TextField("Tell us more", text: $details, axis: .vertical)
+                    TextField("Tell us more", text: $details, prompt: Prompt.text("Tell us more"), axis: .vertical)
                         .lineLimit(2...6)
                         .onChange(of: details) { _, v in if v.count > 1000 { details = String(v.prefix(1000)) } }
                 }
@@ -44,7 +44,7 @@ struct ReportSheet: View {
                 }
                 Section {
                     Text("Moderators review reports within 24 hours. For urgent safety concerns contact local emergency services.")
-                        .font(.footnote).foregroundStyle(.secondary)
+                        .font(.footnote).foregroundStyle(Color.subtle)
                 }
             }
             .navigationTitle("Report \(target.kind)")
@@ -103,7 +103,7 @@ struct BlockedUsersView: View {
         Loadable(value: blocked, error: error, retry: load) { blocked in
             List {
                 Section {
-                    if blocked.isEmpty { Text("You haven't blocked anyone.").foregroundStyle(.secondary) }
+                    if blocked.isEmpty { Text("You haven't blocked anyone.").foregroundStyle(Color.subtle) }
                     ForEach(blocked) { u in
                         HStack {
                             AvatarView(name: u.displayName, url: u.avatarUrl, size: 36)
@@ -115,10 +115,10 @@ struct BlockedUsersView: View {
                         }
                     }
                 } header: { SectionTitle("Blocked") } footer: {
-                    Text("Blocked members can't see your profile or posts, message you or send requests.")
+                    FootnoteText("Blocked members can't see your profile or posts, message you or send requests.")
                 }
                 Section {
-                    if muted.isEmpty { Text("You haven't muted anyone.").foregroundStyle(.secondary) }
+                    if muted.isEmpty { Text("You haven't muted anyone.").foregroundStyle(Color.subtle) }
                     ForEach(muted) { u in
                         HStack {
                             AvatarView(name: u.displayName, url: u.avatarUrl, size: 36)
@@ -130,7 +130,7 @@ struct BlockedUsersView: View {
                         }
                     }
                 } header: { SectionTitle("Muted") } footer: {
-                    Text("You won't see posts from muted members. They aren't told.")
+                    FootnoteText("You won't see posts from muted members. They aren't told.")
                 }
             }
         }
@@ -199,19 +199,19 @@ struct DeleteAccountView: View {
                 Section {
                     Text("This permanently deletes your MyEnAb profile, messages, connections and notifications. It can't be undone.")
                     Text("Posts, comments and forum discussions you shared are not removed automatically: delete your posts first, or email \(AppConfig.supportEmail) to have the rest removed.")
-                        .foregroundStyle(.secondary)
+                        .foregroundStyle(Color.subtle)
                 }
                 if needsPassword {
                     Section("Your password") {
-                        SecureField("Password", text: $password)
+                        SecureField("Password", text: $password, prompt: Prompt.text("Password"))
                             .textContentType(.password)
                     }
                 }
                 Section {
-                    TextField("Type DELETE to confirm", text: $confirm)
+                    TextField("Type DELETE to confirm", text: $confirm, prompt: Prompt.text("Type DELETE to confirm"))
                         .textInputAutocapitalization(.characters)
                         .autocorrectionDisabled()
-                } footer: { Text("Type DELETE in capital letters.") }
+                } footer: { FootnoteText("Type DELETE in capital letters.") }
                 if let error { Text(error).foregroundStyle(.red) }
                 Section {
                     Button(role: .destructive) { Task { await delete() } } label: {

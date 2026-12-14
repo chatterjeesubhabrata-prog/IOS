@@ -84,9 +84,9 @@ struct ProfileView: View {
                     if u.isVerified { Image(systemName: "checkmark.seal.fill").foregroundStyle(.blue).accessibilityLabel("Verified") }
                 }
                 let type = Labels.label(Labels.userTypes, u.userType)
-                if !type.isEmpty { Text(type).foregroundStyle(.secondary) }
-                if let org = u.organizationName, !org.isEmpty { Text(org).foregroundStyle(.secondary) }
-                if let loc = u.location, !loc.isEmpty { Label(loc, systemImage: "mappin").font(.footnote).foregroundStyle(.secondary) }
+                if !type.isEmpty { Text(type).foregroundStyle(Color.subtle) }
+                if let org = u.organizationName, !org.isEmpty { Text(org).foregroundStyle(Color.subtle) }
+                if let loc = u.location, !loc.isEmpty { Label(loc, systemImage: "mappin").font(.footnote).foregroundStyle(Color.subtle) }
             }
         }
         .accessibilityElement(children: .combine)
@@ -94,7 +94,7 @@ struct ProfileView: View {
 
     @ViewBuilder private func actions(_ u: User) -> some View {
         if blocked {
-            Text("You blocked \(u.displayName).").foregroundStyle(.secondary)
+            Text("You blocked \(u.displayName).").foregroundStyle(Color.subtle)
         } else {
             connectionButton(u)
             Button { Task { await toggleFollow() } } label: {
@@ -198,15 +198,15 @@ struct EditProfileView: View {
 
     var body: some View {
         Form {
-            Section("Name") { TextField("Name", text: $name).textContentType(.name) }
+            Section("Name") { TextField("Name", text: $name, prompt: Prompt.text("Name")).textContentType(.name) }
             Section("About you") {
-                TextField("Bio", text: $bio, axis: .vertical).lineLimit(3...8)
-                TextField("Location", text: $location).textContentType(.addressCity)
+                TextField("Bio", text: $bio, prompt: Prompt.text("Bio"), axis: .vertical).lineLimit(3...8)
+                TextField("Location", text: $location, prompt: Prompt.text("Location")).textContentType(.addressCity)
                 Picker("I am", selection: $userType) {
                     ForEach(Labels.userTypes) { Text($0.label).tag($0.key) }
                 }
                 if userType == "ngo" || userType == "service_provider" {
-                    TextField("Organisation name", text: $organization).textContentType(.organizationName)
+                    TextField("Organisation name", text: $organization, prompt: Prompt.text("Organisation name")).textContentType(.organizationName)
                 }
             }
             Section("Communities (optional)") {
@@ -218,7 +218,7 @@ struct EditProfileView: View {
             }
             Section {
                 Toggle("Private profile", isOn: $isPrivate)
-            } footer: { Text("Only your connections see your bio and communities.") }
+            } footer: { FootnoteText("Only your connections see your bio and communities.") }
             if let error { Text(error).foregroundStyle(.red) }
         }
         .navigationTitle("Edit profile")
@@ -260,8 +260,8 @@ struct PersonRow: View {
             VStack(alignment: .leading, spacing: 2) {
                 Text(user.displayName).font(.headline)
                 let type = Labels.label(Labels.userTypes, user.userType)
-                if !type.isEmpty { Text(type).font(.subheadline).foregroundStyle(.secondary) }
-                if let loc = user.location, !loc.isEmpty { Text(loc).font(.footnote).foregroundStyle(.secondary) }
+                if !type.isEmpty { Text(type).font(.subheadline).foregroundStyle(Color.subtle) }
+                if let loc = user.location, !loc.isEmpty { Text(loc).font(.footnote).foregroundStyle(Color.subtle) }
             }
         }
         .accessibilityElement(children: .combine)
@@ -281,13 +281,13 @@ struct SearchPeopleView: View {
             if let error { Text(error).foregroundStyle(.red) }
             if query.trimmingCharacters(in: .whitespaces).isEmpty {
                 Section("Suggested for you") {
-                    if suggestions.isEmpty { Text("Search by name, organisation or location.").foregroundStyle(.secondary) }
+                    if suggestions.isEmpty { Text("Search by name, organisation or location.").foregroundStyle(Color.subtle) }
                     ForEach(suggestions) { u in Button { model.push(.profile(u.id)) } label: { PersonRow(user: u) }.buttonStyle(.plain) }
                 }
             } else {
                 Section {
                     if searching { ProgressView() }
-                    else if results.isEmpty { Text("No members found.").foregroundStyle(.secondary) }
+                    else if results.isEmpty { Text("No members found.").foregroundStyle(Color.subtle) }
                     ForEach(results) { u in Button { model.push(.profile(u.id)) } label: { PersonRow(user: u) }.buttonStyle(.plain) }
                 } header: {
                     SectionTitle(searching ? "Searching…" : "\(results.count) member\(results.count == 1 ? "" : "s") found")
@@ -361,7 +361,7 @@ struct NetworkView: View {
         switch section {
         case .requests:
             SwiftUI.Section("Waiting for you") {
-                if incoming.isEmpty { Text("No new requests.").foregroundStyle(.secondary) }
+                if incoming.isEmpty { Text("No new requests.").foregroundStyle(Color.subtle) }
                 ForEach(incoming) { c in
                     VStack(alignment: .leading, spacing: 8) {
                         Button(c.otherName(me)) { model.push(.profile(c.otherId(me))) }.font(.headline).buttonStyle(.plain)
@@ -391,7 +391,7 @@ struct NetworkView: View {
                 }
             }
         case .connections:
-            if connections.isEmpty { Text("No connections yet. Try Suggestions or Find people.").foregroundStyle(.secondary) }
+            if connections.isEmpty { Text("No connections yet. Try Suggestions or Find people.").foregroundStyle(Color.subtle) }
             ForEach(connections) { c in
                 HStack {
                     Button { model.push(.profile(c.otherId(me))) } label: {
@@ -410,7 +410,7 @@ struct NetworkView: View {
                 .accessibilityAction(named: "Remove connection") { removing = c }
             }
         case .suggestions:
-            if suggestions.isEmpty { Text("No suggestions right now.").foregroundStyle(.secondary) }
+            if suggestions.isEmpty { Text("No suggestions right now.").foregroundStyle(Color.subtle) }
             ForEach(suggestions) { u in
                 HStack {
                     Button { model.push(.profile(u.id)) } label: { PersonRow(user: u) }.buttonStyle(.plain)

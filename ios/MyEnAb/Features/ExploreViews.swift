@@ -17,19 +17,19 @@ struct ForumsView: View {
                     Text("All topics").tag("")
                     ForEach(Labels.forumCategories) { Text($0.label).tag($0.key) }
                 }
-                if list.isEmpty { Text("No discussions found.").foregroundStyle(.secondary) }
+                if list.isEmpty { Text("No discussions found.").foregroundStyle(Color.subtle) }
                 ForEach(list) { f in
                     Button { model.push(.forum(f.id)) } label: {
                         VStack(alignment: .leading, spacing: 4) {
                             Text(f.title).font(.headline)
-                            Text(RichText.plain(f.content)).font(.subheadline).foregroundStyle(.secondary).lineLimit(2)
+                            Text(RichText.plain(f.content)).font(.subheadline).foregroundStyle(Color.subtle).lineLimit(2)
                             HStack(spacing: 12) {
                                 Chip(text: Labels.label(Labels.forumCategories, f.category))
                                 Text("by \(f.authorName)")
                                 Label("\(f.likes)", systemImage: "heart").accessibilityLabel("\(f.likes) likes")
                                 Label("\(f.commentsCount)", systemImage: "bubble.left").accessibilityLabel("\(f.commentsCount) replies")
                             }
-                            .font(.caption).foregroundStyle(.secondary)
+                            .font(.caption).foregroundStyle(Color.subtle)
                         }
                         .padding(.vertical, 4)
                         .accessibilityElement(children: .combine)
@@ -84,9 +84,9 @@ struct ForumDetailView: View {
                             Button("by \(f.authorName)") { model.push(.profile(f.authorId)) }.buttonStyle(.plain)
                             Text(TimeText.ago(f.createdAt)).accessibilityLabel(TimeText.agoLong(f.createdAt))
                         }
-                        .font(.caption).foregroundStyle(.secondary)
+                        .font(.caption).foregroundStyle(Color.subtle)
                         Text(RichText.attributed(RichText.plain(f.content), mentions: RichText.mentions(f.content)))
-                        if !f.tags.isEmpty { Text(f.tags.map { "#\($0)" }.joined(separator: " ")).font(.footnote).foregroundStyle(.secondary) }
+                        if !f.tags.isEmpty { Text(f.tags.map { "#\($0)" }.joined(separator: " ")).font(.footnote).foregroundStyle(Color.subtle) }
                         HStack {
                             Button { Task { await like() } } label: { Label("\(f.likes) Like", systemImage: "heart") }
                                 .accessibilityLabel("Like, \(f.likes) likes")
@@ -105,9 +105,9 @@ struct ForumDetailView: View {
                         VStack(alignment: .leading, spacing: 4) {
                             HStack {
                                 Button(c.authorName) { model.push(.profile(c.authorId)) }.font(.subheadline.bold()).buttonStyle(.plain)
-                                if let to = c.replyToName { Text("replying to \(to)").font(.caption).foregroundStyle(.secondary) }
+                                if let to = c.replyToName { Text("replying to \(to)").font(.caption).foregroundStyle(Color.subtle) }
                                 Spacer()
-                                Text(TimeText.ago(c.createdAt)).font(.caption).foregroundStyle(.secondary)
+                                Text(TimeText.ago(c.createdAt)).font(.caption).foregroundStyle(Color.subtle)
                                     .accessibilityLabel(TimeText.agoLong(c.createdAt))
                             }
                             Text(RichText.plain(c.content))
@@ -189,10 +189,10 @@ struct CreateForumView: View {
     var body: some View {
         NavigationStack {
             Form {
-                TextField("Title", text: $title)
+                TextField("Title", text: $title, prompt: Prompt.text("Title"))
                 Picker("Topic", selection: $category) { ForEach(Labels.forumCategories) { Text($0.label).tag($0.key) } }
-                Section("Your question or idea") { TextField("Write here", text: $content, axis: .vertical).lineLimit(5...14) }
-                Section { TextField("Tags, separated by commas", text: $tags) } footer: { Text("Optional, for example: wheelchair, transport") }
+                Section("Your question or idea") { TextField("Write here", text: $content, prompt: Prompt.text("Write here"), axis: .vertical).lineLimit(5...14) }
+                Section { TextField("Tags, separated by commas", text: $tags, prompt: Prompt.text("Tags, separated by commas")) } footer: { FootnoteText("Optional, for example: wheelchair, transport") }
                 if let error { Text(error).foregroundStyle(.red) }
             }
             .navigationTitle("New discussion")
@@ -234,7 +234,7 @@ struct EventsView: View {
                     Text("All events").tag("")
                     ForEach(Labels.eventTypes) { Text($0.label).tag($0.key) }
                 }
-                if list.isEmpty { Text("No upcoming events.").foregroundStyle(.secondary) }
+                if list.isEmpty { Text("No upcoming events.").foregroundStyle(Color.subtle) }
                 ForEach(list) { e in EventRow(event: e) }
             }
             .refreshable { await load() }
@@ -267,12 +267,12 @@ struct EventRow: View {
             Label(event.isVirtual ? "Online" : event.location, systemImage: event.isVirtual ? "video" : "mappin").font(.subheadline)
             HStack {
                 Chip(text: Labels.label(Labels.eventTypes, event.eventType))
-                if !event.organizerName.isEmpty { Text("by \(event.organizerName)").font(.caption).foregroundStyle(.secondary) }
+                if !event.organizerName.isEmpty { Text("by \(event.organizerName)").font(.caption).foregroundStyle(Color.subtle) }
             }
             if !event.description.isEmpty { Text(RichText.plain(event.description)).font(.callout).lineLimit(4) }
             if !event.accessibilityFeatures.isEmpty {
                 Text("Access: " + event.accessibilityFeatures.map { $0.replacingOccurrences(of: "_", with: " ") }.joined(separator: ", "))
-                    .font(.footnote).foregroundStyle(.secondary)
+                    .font(.footnote).foregroundStyle(Color.subtle)
             }
             HStack {
                 Button(attending ? "You're going" : "Attend") {
@@ -283,7 +283,7 @@ struct EventRow: View {
                 }
                 .buttonStyle(.bordered)
                 .disabled(attending)
-                Text("\(event.attendeesCount + (attending ? 1 : 0)) going").font(.caption).foregroundStyle(.secondary)
+                Text("\(event.attendeesCount + (attending ? 1 : 0)) going").font(.caption).foregroundStyle(Color.subtle)
                 Spacer()
                 if event.isVirtual, let link = event.virtualLink, let url = URL(string: link), url.scheme == "https" {
                     Link("Join link", destination: url)
@@ -316,13 +316,13 @@ struct CreateEventView: View {
     var body: some View {
         NavigationStack {
             Form {
-                TextField("Title", text: $title)
+                TextField("Title", text: $title, prompt: Prompt.text("Title"))
                 Picker("Type", selection: $type) { ForEach(Labels.eventTypes) { Text($0.label).tag($0.key) } }
                 DatePicker("Starts", selection: $start, in: Date()...)
                 Toggle("Online event", isOn: $isVirtual)
-                if isVirtual { TextField("Meeting link (https://…)", text: $link).keyboardType(.URL).textInputAutocapitalization(.never) }
-                else { TextField("Location", text: $location) }
-                Section("Description") { TextField("What is it about?", text: $description, axis: .vertical).lineLimit(3...10) }
+                if isVirtual { TextField("Meeting link (https://…)", text: $link, prompt: Prompt.text("Meeting link (https://…)")).keyboardType(.URL).textInputAutocapitalization(.never) }
+                else { TextField("Location", text: $location, prompt: Prompt.text("Location")) }
+                Section("Description") { TextField("What is it about?", text: $description, prompt: Prompt.text("What is it about?"), axis: .vertical).lineLimit(3...10) }
                 Section("Accessibility") {
                     ForEach(featureChoices) { f in
                         Toggle(f.label, isOn: Binding(get: { features.contains(f.key) },
@@ -374,13 +374,13 @@ struct ResourcesView: View {
                     Text("All categories").tag("")
                     ForEach(Labels.resourceCategories) { Text($0.label).tag($0.key) }
                 }
-                if list.isEmpty { Text("No resources found.").foregroundStyle(.secondary) }
+                if list.isEmpty { Text("No resources found.").foregroundStyle(Color.subtle) }
                 ForEach(list) { r in
                     VStack(alignment: .leading, spacing: 6) {
                         Text(r.title).font(.headline)
                         Chip(text: Labels.label(Labels.resourceCategories, r.category))
                         if !r.description.isEmpty { Text(RichText.plain(r.description)).font(.callout) }
-                        if let c = r.content, !c.isEmpty { Text(RichText.plain(c)).font(.callout).foregroundStyle(.secondary).lineLimit(6) }
+                        if let c = r.content, !c.isEmpty { Text(RichText.plain(c)).font(.callout).foregroundStyle(Color.subtle).lineLimit(6) }
                         if let u = r.url, let url = URL(string: u), url.scheme == "https" {
                             Link(destination: url) { Label("Open resource", systemImage: "arrow.up.right.square") }
                                 .accessibilityLabel("Open \(r.title)")
@@ -429,11 +429,11 @@ struct CreateResourceView: View {
     var body: some View {
         NavigationStack {
             Form {
-                TextField("Title", text: $title)
+                TextField("Title", text: $title, prompt: Prompt.text("Title"))
                 Picker("Category", selection: $category) { ForEach(Labels.resourceCategories) { Text($0.label).tag($0.key) } }
-                Section("Description") { TextField("What will people find?", text: $description, axis: .vertical).lineLimit(3...8) }
-                TextField("Link (https://…, optional)", text: $url).keyboardType(.URL).textInputAutocapitalization(.never)
-                TextField("Tags, separated by commas", text: $tags)
+                Section("Description") { TextField("What will people find?", text: $description, prompt: Prompt.text("What will people find?"), axis: .vertical).lineLimit(3...8) }
+                TextField("Link (https://…, optional)", text: $url, prompt: Prompt.text("Link (https://…, optional)")).keyboardType(.URL).textInputAutocapitalization(.never)
+                TextField("Tags, separated by commas", text: $tags, prompt: Prompt.text("Tags, separated by commas"))
                 if let error { Text(error).foregroundStyle(.red) }
             }
             .navigationTitle("Share a resource")
@@ -477,7 +477,7 @@ struct DirectoryView: View {
                     Text("All").tag("")
                     ForEach(Labels.disabilityCategories.filter { $0.key != "prefer_not_to_say" }) { Text($0.label).tag($0.key) }
                 }
-                if list.isEmpty { Text("No providers found.").foregroundStyle(.secondary) }
+                if list.isEmpty { Text("No providers found.").foregroundStyle(Color.subtle) }
                 ForEach(list) { p in
                     VStack(alignment: .leading, spacing: 6) {
                         HStack(spacing: 4) {
@@ -486,7 +486,7 @@ struct DirectoryView: View {
                         }
                         if !p.location.isEmpty { Label(p.location, systemImage: "mappin").font(.subheadline) }
                         if !p.description.isEmpty { Text(p.description).font(.callout).lineLimit(4) }
-                        if !p.services.isEmpty { Text(p.services.joined(separator: " · ")).font(.footnote).foregroundStyle(.secondary) }
+                        if !p.services.isEmpty { Text(p.services.joined(separator: " · ")).font(.footnote).foregroundStyle(Color.subtle) }
                         if p.reviewsCount > 0 {
                             Text(String(format: "%.1f out of 5 (%ld reviews)", p.rating, p.reviewsCount)).font(.footnote)
                         }

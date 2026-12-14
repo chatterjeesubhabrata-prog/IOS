@@ -21,7 +21,7 @@ struct MenuView: View {
                             Image(systemName: item.systemImage).frame(width: 28).foregroundStyle(Color.accentColor).accessibilityHidden(true)
                             VStack(alignment: .leading, spacing: 2) {
                                 Text(item.title).foregroundStyle(.primary)
-                                Text(item.subtitle).font(.footnote).foregroundStyle(.secondary)
+                                Text(item.subtitle).font(.footnote).foregroundStyle(Color.subtle)
                             }
                         }
                         .padding(.vertical, 2)
@@ -33,7 +33,7 @@ struct MenuView: View {
             Section {
                 Button("Log out", role: .destructive) { confirmLogout = true }
             } footer: {
-                Text("MyEnAb \(AppConfig.version) · REENGINEERED ABILITY FOUNDATIONS")
+                FootnoteText("MyEnAb \(AppConfig.version) · REENGINEERED ABILITY FOUNDATIONS")
             }
         }
         .navigationTitle("Menu")
@@ -78,19 +78,19 @@ struct ContactView: View {
                 Section { Label("Thanks! We'll reply by email.", systemImage: "checkmark.circle") }
             }
             Section("Your details") {
-                TextField("Name", text: $name).textContentType(.name)
-                TextField("Email", text: $email).textContentType(.emailAddress).keyboardType(.emailAddress).textInputAutocapitalization(.never)
+                TextField("Name", text: $name, prompt: Prompt.text("Name")).textContentType(.name)
+                TextField("Email", text: $email, prompt: Prompt.text("Email")).textContentType(.emailAddress).keyboardType(.emailAddress).textInputAutocapitalization(.never)
             }
             Section("Message") {
-                TextField("Subject", text: $subject)
-                TextField("How can we help?", text: $message, axis: .vertical).lineLimit(5...12)
+                TextField("Subject", text: $subject, prompt: Prompt.text("Subject"))
+                TextField("How can we help?", text: $message, prompt: Prompt.text("How can we help?"), axis: .vertical).lineLimit(5...12)
             }
             if let error { Text(error).foregroundStyle(.red) }
             Button(sending ? "Sending…" : "Send message") { Task { await send() } }
                 .disabled(sending || name.isEmpty || !email.contains("@") || subject.isEmpty || message.count < 10)
             Section {
                 Link("Email \(AppConfig.supportEmail)", destination: URL(string: "mailto:\(AppConfig.supportEmail)")!)
-            } footer: { Text("Messages need at least 10 characters.") }
+            } footer: { FootnoteText("Messages need at least 10 characters.") }
         }
         .navigationTitle("Contact us")
         .onAppear {
@@ -174,7 +174,7 @@ struct BadgeDiagnosticsSection: View {
         } header: {
             SectionTitle("App icon number")
         } footer: {
-            Text("The MyEnAb icon shows your unread messages, friend requests and notifications. It updates when you open the app and from time to time in the background (iPhone decides how often).")
+            FootnoteText("The MyEnAb icon shows your unread messages, friend requests and notifications. It updates when you open the app and from time to time in the background (iPhone decides how often).")
         }
         .task { await reload() }
         .onChange(of: phase) { _, p in if p == .active { Task { await reload() } } }
