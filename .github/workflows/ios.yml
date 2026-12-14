@@ -36,6 +36,7 @@ jobs:
           xcodebuild test \
             -project MyEnAb.xcodeproj -scheme MyEnAb \
             -destination "platform=iOS Simulator,name=$DEVICE" \
+            -derivedDataPath build/DD-sim \
             -resultBundlePath TestResults.xcresult > xcodebuild-test.log 2>&1
           status=$?
           grep -E "(error:|Test Case .*(passed|failed)|\*\* TEST)" xcodebuild-test.log
@@ -48,10 +49,33 @@ jobs:
           xcodebuild build \
             -project MyEnAb.xcodeproj -scheme MyEnAb -configuration Release \
             -destination "generic/platform=iOS" \
+            -derivedDataPath build/DD-device \
             CODE_SIGNING_ALLOWED=NO > xcodebuild-release.log 2>&1
           status=$?
           grep -E "(error:|\*\* BUILD)" xcodebuild-release.log
           exit $status
+
+      - name: Package the app (simulator build + unsigned iPhone build)
+        if: always()
+        run: |
+          mkdir -p dist
+          SIM_APP=$(find build/DD-sim/Build/Products -path "*iphonesimulator/MyEnAb.app" -maxdepth 3 | head -1)
+          if [ -n "$SIM_APP" ]; then
+            (cd "$(dirname "$SIM_APP")" && ditto -c -k --keepParent MyEnAb.app "$GITHUB_WORKSPACE/ios/dist/MyEnAb-1.0.0-simulator.zip")
+          fi
+          DEV_APP=$(find build/DD-device/Build/Products -path "*Release-iphoneos/MyEnAb.app" -maxdepth 3 | head -1)
+          if [ -n "$DEV_APP" ]; then
+            mkdir -p ipa/Payload && cp -R "$DEV_APP" ipa/Payload/
+            (cd ipa && zip -qry "$GITHUB_WORKSPACE/ios/dist/MyEnAb-1.0.0-unsigned.ipa" Payload)
+          fi
+          ls -la dist
+
+      - name: Upload the app builds
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: ios-app-builds
+          path: ios/dist
 
       - name: Export screenshots from the test results
         if: always()

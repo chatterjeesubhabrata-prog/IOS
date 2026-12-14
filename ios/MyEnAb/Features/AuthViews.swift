@@ -22,11 +22,12 @@ struct AuthFlowView: View {
 }
 
 struct BrandHeader: View {
+    @ScaledMetric(relativeTo: .largeTitle) private var logoSize: CGFloat = 88
     var body: some View {
         VStack(spacing: 8) {
             Image("Logo")
                 .resizable().scaledToFit()
-                .frame(width: 88, height: 88)
+                .frame(width: min(logoSize, 160), height: min(logoSize, 160))
                 .accessibilityHidden(true)
             Text("MyEnAb").font(.largeTitle.bold())
             Text("An inclusive community for people with disabilities, families and supporters.")
@@ -71,7 +72,7 @@ struct LoginView: View {
                     .textInputAutocapitalization(.never)
                     .autocorrectionDisabled()
                     .accessibilityIdentifier("login.password")
-                    Button { showPassword.toggle() } label: { Image(systemName: showPassword ? "eye.slash" : "eye").frame(width: 44, height: 44) }
+                    Button { showPassword.toggle() } label: { Image(systemName: showPassword ? "eye.slash" : "eye").frame(minWidth: 44, minHeight: 44) }
                         .buttonStyle(.borderless)
                         .accessibilityLabel(showPassword ? "Hide password" : "Show password")
                 }

@@ -8,3 +8,5 @@ DerivedData/
 screenshots/
 xcodebuild-*.log
 build-artifacts/
+dist/
+ipa/

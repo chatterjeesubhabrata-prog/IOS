@@ -83,16 +83,28 @@ final class ScreensUITests: XCTestCase {
     }
 
     /// Apple's automated accessibility checks (contrast, labels, touch target size, Dynamic Type…).
+    /// Every issue on a screen is collected and described (element, type, label) before the test
+    /// fails, so one run shows everything that needs fixing. Nothing is ignored.
     func testAccessibilityAudit() throws {
+        var problems: [String] = []
+        func audit(_ app: XCUIApplication, _ screen: String) throws {
+            try app.performAccessibilityAudit { issue in
+                let e = issue.element
+                problems.append("[\(screen)] \(issue.compactDescription) | \(issue.detailedDescription) | element: \(e.map { "type=\($0.elementType.rawValue) label='\($0.label)' id='\($0.identifier)' frame=\($0.frame)" } ?? "none")")
+                return true // recorded; reported below
+            }
+        }
         let app = launch(["-demoLoggedOut"])
         XCTAssertTrue(app.textFields["login.email"].waitForExistence(timeout: 10))
-        try app.performAccessibilityAudit()
+        try audit(app, "login")
 
         let app2 = launch(["-demo"])
         XCTAssertTrue(app2.tabBars.buttons["Home"].waitForExistence(timeout: 10))
-        try app2.performAccessibilityAudit { issue in
-            // Text inside images/AsyncImage placeholders isn't real content; report everything else.
-            issue.auditType == .textClipped && issue.element?.elementType == .image
-        }
+        try audit(app2, "home")
+
+        for p in problems { print("ACCESSIBILITY ISSUE: \(p)") }
+        let report = XCTAttachment(string: problems.joined(separator: "\n"))
+        report.name = "accessibility-audit"; report.lifetime = .keepAlways; add(report)
+        XCTAssertTrue(problems.isEmpty, "\(problems.count) accessibility issue(s):\n" + problems.joined(separator: "\n"))
     }
 }
